@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giỏ Hàng &amp; Thanh Toán – XueXue</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand-logo">
+        <span class="brand-mark">XX</span>
+        <span class="brand-text">XueXue</span>
+        <span class="brand-tag">Thanh toán</span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="./index.html">Thực đơn</a>
+        <a href="./index.html#best-seller">Best-Seller</a>
+        <a href="./checkout.html" class="active">Đặt hàng</a>
+      </nav>
+
+      <a href="./index.html" class="btn btn-ghost btn-sm">← Chọn thêm món</a>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Xác nhận đơn hàng</span>
+          <h1>Giỏ hàng &amp; Thanh toán</h1>
+        </div>
+        <button type="button" id="clearCartBtn" class="btn btn-ghost btn-sm">Xóa giỏ hàng</button>
+      </div>
+
+      <div class="checkout-layout">
+        <!-- Cột trái: Danh sách món trong giỏ -->
+        <section class="card">
+          <h2 class="card-heading">Món đã chọn (<span id="checkoutItemCount">0</span>)</h2>
+          <div id="cartItemsContainer"></div>
+        </section>
+
+        <!-- Cột phải: Chọn Mua tại quầy / Mua mang về -> mới xổ ra phần chi tiết -->
+        <section class="card">
+          <h2 class="card-heading">Hình thức mua &amp; Thanh toán</h2>
+
+          <form id="orderForm">
+            <div class="form-group">
+              <label class="option-label">Chọn hình thức</label>
+              <div class="order-type-group">
+                <label class="order-type-option">
+                  <input type="radio" name="orderType" value="counter" />
+                  <span>🏪 Mua tại quầy</span>
+                </label>
+                <label class="order-type-option">
+                  <input type="radio" name="orderType" value="delivery" />
+                  <span>🛵 Mua mang về</span>
+                </label>
+              </div>
+            </div>
+
+            <p id="orderTypeHint" class="order-type-hint">
+              Vui lòng chọn <strong>Mua tại quầy</strong> hoặc <strong>Mua mang về</strong> để tiếp tục thanh toán.
+            </p>
+
+            <div id="orderDetailsSection" style="display: none;">
+              <!-- Chỉ hiện khi chọn Mua mang về -->
+              <div id="deliveryFields" style="display: none;">
+                <div class="form-group">
+                  <label for="customerName">Họ và tên người nhận *</label>
+                  <input
+                    type="text"
+                    id="customerName"
+                    class="input-control"
+                    placeholder="VD: Nguyễn Minh Anh"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="customerPhone">Số điện thoại *</label>
+                  <input
+                    type="tel"
+                    id="customerPhone"
+                    class="input-control"
+                    placeholder="VD: 0901234567"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="customerAddress">Địa chỉ giao hàng *</label>
+                  <input
+                    type="text"
+                    id="customerAddress"
+                    class="input-control"
+                    placeholder="VD: KTX Khu B ĐHQG / 475A Điện Biên Phủ..."
+                  />
+                </div>
+              </div>
+
+              <!-- Cả 2 trường hợp đều có: Mã khuyến mãi (1 mã / đơn) -->
+              <div class="form-group">
+                <label for="promoInput">
+                  Mã khuyến mãi (1 mã / đơn — thử: <code>MUA5TANG1</code>, <code>TEAM15</code>, <code>XUEXUE10</code>)
+                </label>
+                <div class="promo-row">
+                  <input type="text" id="promoInput" class="input-control" placeholder="Nhập hoặc bấm chọn mã..." />
+                  <button type="button" id="applyPromoBtn" class="btn btn-secondary">Áp dụng</button>
+                </div>
+                <p id="promoMessage" class="promo-msg"></p>
+              </div>
+
+              <!-- Hình thức thanh toán -->
+              <div class="form-group">
+                <label for="paymentMethod">Hình thức thanh toán</label>
+                <select id="paymentMethod" class="select-control">
+                  <option value="Tiền mặt">Tiền mặt</option>
+                  <option value="Chuyển khoản">Chuyển khoản</option>
+                </select>
+              </div>
+
+              <!-- Ghi chú đơn hàng -->
+              <div class="form-group">
+                <label for="orderNote">Ghi chú đơn hàng (nếu có)</label>
+                <textarea
+                  id="orderNote"
+                  rows="2"
+                  class="input-control"
+                  placeholder="VD: Ít đá, làm nhanh giúp quán..."
+                ></textarea>
+              </div>
+
+              <div class="summary-box">
+                <div class="summary-row">
+                  <span>Tạm tính</span>
+                  <strong id="summarySubtotal">0đ</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Phí giao hàng</span>
+                  <strong id="summaryShipping">0đ</strong>
+                </div>
+                <div class="summary-row discount-row">
+                  <span>Giảm giá</span>
+                  <strong id="summaryDiscount">−0đ</strong>
+                </div>
+                <div class="summary-row total-row">
+                  <span>Tổng thanh toán</span>
+                  <strong id="summaryTotal">0đ</strong>
+                </div>
+              </div>
+
+              <button type="submit" id="submitOrderBtn" class="btn btn-primary btn-block">
+                Xác nhận đơn hàng
+              </button>
+            </div>
+
+            <p id="orderFeedback" class="order-feedback" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Chân trang căn giữa gọn gàng -->
+  <footer class="site-footer">
+    <div class="container footer-center-wrap">
+      <div class="footer-brand-center">
+        <span class="brand-mark">XX</span>
+        <div>
+          <div class="footer-brand-title">XUEXUE</div>
+          <div class="footer-brand-sub">Trà Sữa • Trà Trái Cây • Matcha • Kem Lạnh</div>
+        </div>
+      </div>
+
+      <div class="footer-contact-center">
+        <h3>THÔNG TIN LIÊN HỆ</h3>
+        <ul class="footer-contact-list">
+          <li>📍 Địa chỉ: TP. Hồ Chí Minh</li>
+          <li>🕒 Giờ hoạt động: Thứ 2 – Chủ nhật (08:00 – 22:00)</li>
+          <li>📞 Hotline: 0900 123 456 (Số minh họa)</li>
+          <li>✉️ Email: support.xuexue@example.com</li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <div>Copyright © 2026 XueXue</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
